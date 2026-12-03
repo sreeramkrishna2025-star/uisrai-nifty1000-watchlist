@@ -1,0 +1,31 @@
+name: NSE delivery data (daily)
+
+# NSE bhavcopy (sec_bhavdata_full) se delivery % -> data/delivery/delivery.json. Public data, koi secret nahi. GitHub free runner par (PC ki zaroorat nahi).
+# NSE file sham ko aati hai: 20:00 IST aur 23:00 IST do baar try (jo din ho chuka wahi dobara nahi laata).
+on:
+  schedule:
+    - cron: "30 14 * * 1-5"
+    - cron: "30 17 * * 1-5"
+  workflow_dispatch:
+  push:
+    paths: ["scripts/delivery_fetch.py", ".github/workflows/delivery.yml"]
+
+permissions:
+  contents: write
+
+concurrency: delivery
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delivery data laao
+        run: python3 scripts/delivery_fetch.py
+      - name: Commit (sirf data/delivery, sirf badlav pe)
+        run: |
+          git add -A data/delivery
+          git diff --cached --quiet && exit 0
+          git -c user.name="delivery-bot" -c user.email="actions@users.noreply.github.com" commit -m "Delivery data: run ${{ github.run_id }}"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
