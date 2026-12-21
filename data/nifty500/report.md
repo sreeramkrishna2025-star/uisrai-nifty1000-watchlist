@@ -1,6 +1,6 @@
 # Nifty 500 Constituent Tracker
 
-- Check: 2026-12-15 (IST)
+- Check: 2026-12-22 (IST)
 - Source: https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv
 - Pichhli list: 500
 - Nayi official list: 500
